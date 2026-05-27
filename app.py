@@ -42,9 +42,8 @@ from datetime import datetime
 import os
 
 
-# ─────────────────────────────────────────────
 # APP SETUP
-# ─────────────────────────────────────────────
+
 
 # Create Flask app
 app = Flask(__name__)
@@ -67,7 +66,7 @@ app.config['MAX_CONTENT_LENGTH'] = 5 * 1024 * 1024
 # Allowed image extensions
 ALLOWED_EXTENSIONS = ['png', 'jpg', 'jpeg', 'gif', 'webp']
 
-# Create database object
+# Create database objec
 db = SQLAlchemy(app)
 
 # Create login manager object
@@ -77,9 +76,9 @@ login_manager.login_message = 'Please login to continue.'
 login_manager.login_message_category = 'warning'
 
 
-# ─────────────────────────────────────────────
+
 # DATABASE MODELS
-# ─────────────────────────────────────────────
+
 
 class User(UserMixin, db.Model):
     __tablename__ = 'users'
@@ -130,9 +129,9 @@ class Vote(db.Model):
     __table_args__ = (db.UniqueConstraint('user_id', 'issue_id'),)
 
 
-# ─────────────────────────────────────────────
+
 # HELPER FUNCTIONS
-# ─────────────────────────────────────────────
+
 
 @login_manager.user_loader
 def load_user(user_id):
@@ -151,9 +150,8 @@ def check_allowed_file(filename):
         return False
 
 
-# ─────────────────────────────────────────────
 # PRIORITY SCORE CALCULATOR
-# ─────────────────────────────────────────────
+
 
 def calculate_priority_score(issue):
     """
@@ -214,9 +212,9 @@ def update_all_priority_scores():
     db.session.commit()
 
 
-# ─────────────────────────────────────────────
+
 # MONTHLY REPORT GENERATOR
-# ─────────────────────────────────────────────
+
 
 def generate_monthly_report():
     # Get all issues
@@ -318,9 +316,7 @@ def calculate_category_stats():
     return category_stats
 
 
-# ─────────────────────────────────────────────
 # ROUTES — AUTH
-# ─────────────────────────────────────────────
 
 @app.route('/register', methods=['GET', 'POST'])
 def register():
@@ -408,9 +404,9 @@ def logout():
     return redirect(url_for('index'))
 
 
-# ─────────────────────────────────────────────
+
 # ROUTES — ISSUES
-# ─────────────────────────────────────────────
+
 
 @app.route('/')
 def index():
@@ -698,12 +694,10 @@ def monthly_report():
         total_in_prog    = total_in_prog,
         total_reported   = total_reported,
         overall_fix_rate = overall_fix_rate
-    )
+    ) 
 
 
-# ─────────────────────────────────────────────
 # RUN APP
-# ─────────────────────────────────────────────
 
 def create_tables():
     with app.app_context():
