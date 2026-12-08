@@ -16,6 +16,7 @@ from flask import request
 from flask import redirect
 from flask import url_for
 from flask import flash
+from flask import jsonify
 
 # Import database library
 from flask_sqlalchemy import SQLAlchemy
@@ -40,6 +41,11 @@ from datetime import datetime
 
 # Import operating system functions
 import os
+
+from dotenv import load_dotenv
+from ai_service import analyze_issue, AIServiceError
+
+load_dotenv()
 
 
 # APP SETUP
@@ -695,6 +701,41 @@ def monthly_report():
         total_reported   = total_reported,
         overall_fix_rate = overall_fix_rate
     ) 
+
+
+
+# ROUTES — GEMINI AI ASSISTANCE
+
+@app.route('/api/ai/analyze-issue', methods=['POST'])
+@login_required
+def analyze_issue_api():
+    """Return AI suggestions for a draft issue without creating a database record."""
+    payload = request.get_json(silent=True) or {}
+    title = str(payload.get('title', '')).strip()[:150]
+    description = str(payload.get('description', '')).strip()[:3000]
+    location = str(payload.get('location', '')).strip()[:200]
+
+    if not title or not description or not location:
+        return jsonify({'error': 'Title, description and location are required.'}), 400
+
+    # Only recent, open reports are passed as duplicate candidates.
+    recent_issues = Issue.query.filter(
+        Issue.status != 'fixed'
+    ).order_by(Issue.created_at.desc()).limit(20).all()
+    candidates = [{
+        'id': issue.id,
+        'title': issue.title,
+        'location': issue.location,
+        'category': issue.category,
+        'status': issue.status,
+    } for issue in recent_issues]
+
+    try:
+        suggestions = analyze_issue(title, description, location, candidates)
+        return jsonify(suggestions)
+    except AIServiceError as error:
+        return jsonify({'error': str(error)}), 503
+
 
 
 # RUN APP
