@@ -1,186 +1,163 @@
 {% extends "base.html" %}
-{% block title %}Home{% endblock %}
+{% block title %}Community Dashboard{% endblock %}
 
 {% block content %}
+<section class="hero-panel p-4 p-md-5 mb-4">
+    <div class="row align-items-center g-4 position-relative" style="z-index:1;">
+        <div class="col-lg-8">
+            <div class="text-uppercase small fw-bold mb-3" style="letter-spacing:.14em;color:#a9c0ff;">Your neighbourhood. Your voice.</div>
+            <h1 class="display-5 fw-bold mb-3">Small actions.<br><span style="color:#9eb6ff;">Better communities.</span></h1>
+            <p class="mb-4" style="max-width:620px;color:#c5d2e5;">Report local problems, bring neighbours together and follow every issue from first report to resolution.</p>
+            {% if current_user.is_authenticated %}
+                <a href="{{ url_for('report_issue') }}" class="btn btn-primary me-2">＋ Report an issue</a>
+                <a href="{{ url_for('my_issues') }}" class="btn btn-outline-light">Track my reports</a>
+            {% else %}
+                <a href="{{ url_for('register') }}" class="btn btn-primary me-2">Join the community</a>
+                <a href="{{ url_for('login') }}" class="btn btn-outline-light">Sign in</a>
+            {% endif %}
+        </div>
+        <div class="col-lg-4 d-none d-lg-block">
+            <div class="rounded-4 p-4" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(12px);">
+                <div class="small text-uppercase fw-bold mb-3" style="color:#a9c0ff;letter-spacing:.1em;">Community impact</div>
+                <div class="d-flex justify-content-between align-items-end mb-2">
+                    <span class="text-white-50">Issues resolved</span>
+                    <span class="fs-2 fw-bold text-white">{{ fixed_count }}</span>
+                </div>
+                <div class="progress mb-3" style="height:8px;background:rgba(255,255,255,.14);">
+                    <div class="progress-bar" style="width:{{ (fixed_count / total_count * 100) if total_count else 0 }}%;background:#66d6a4;"></div>
+                </div>
+                <div class="small" style="color:#c5d2e5;">Every report helps make local action visible.</div>
+            </div>
+        </div>
+    </div>
+</section>
 
-<!-- HERO SECTION -->
-<div class="p-4 mb-4 bg-dark rounded border border-secondary text-center">
-    <h1 class="fw-bold text-white">Report. Upvote. <span class="text-danger">Get Fixed.</span></h1>
-    <p class="text-secondary">
-        As students of TKIET Warananagar, our team noticed that surrounding areas face daily civic
-        issues with no proper reporting system. FixIt is our solution.
-    </p>
-    {% if not current_user.is_authenticated %}
-        <a href="{{ url_for('register') }}" class="btn btn-danger">Join the Community</a>
-        <a href="{{ url_for('login') }}" class="btn btn-outline-light ms-2">Login</a>
-    {% else %}
-        <a href="{{ url_for('report_issue') }}" class="btn btn-danger">+ Report an Issue</a>
-    {% endif %}
+<div class="row g-3 mb-5">
+    <div class="col-12 col-md-4">
+        <div class="card h-100"><div class="card-body d-flex align-items-center justify-content-between">
+            <div><div class="small text-secondary fw-semibold mb-1">Total reports</div><div class="stat-value">{{ total_count }}</div></div>
+            <div class="rounded-3 p-3" style="background:#edf2ff;color:#315efb;">▤</div>
+        </div></div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="card h-100"><div class="card-body d-flex align-items-center justify-content-between">
+            <div><div class="small text-secondary fw-semibold mb-1">Being addressed</div><div class="stat-value">{{ in_progress_count }}</div></div>
+            <div class="rounded-3 p-3" style="background:#fff5dc;color:#a87500;">◷</div>
+        </div></div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="card h-100"><div class="card-body d-flex align-items-center justify-content-between">
+            <div><div class="small text-secondary fw-semibold mb-1">Resolved</div><div class="stat-value">{{ fixed_count }}</div></div>
+            <div class="rounded-3 p-3" style="background:#e6f7ef;color:#16845b;">✓</div>
+        </div></div>
+    </div>
 </div>
 
-<!-- STATS ROW -->
-<div class="row text-center mb-4">
-    <div class="col-md-4">
-        <div class="card bg-dark border-secondary">
-            <div class="card-body">
-                <h2 class="text-danger fw-bold">{{ total_count }}</h2>
-                <p class="text-secondary mb-0">Total Reported</p>
-            </div>
-        </div>
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+    <div>
+        <div class="section-eyebrow mb-1">Community feed</div>
+        <h2 class="h3 fw-bold mb-0">Issues around you</h2>
+        <p class="text-secondary mb-0 small">Explore reports and support the ones that need attention.</p>
     </div>
-    <div class="col-md-4">
-        <div class="card bg-dark border-secondary mt-2 mt-md-0">
-            <div class="card-body">
-                <h2 class="text-warning fw-bold">{{ in_progress_count }}</h2>
-                <p class="text-secondary mb-0">In Progress</p>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-4">
-        <div class="card bg-dark border-secondary mt-2 mt-md-0">
-            <div class="card-body">
-                <h2 class="text-success fw-bold">{{ fixed_count }}</h2>
-                <p class="text-secondary mb-0">Fixed</p>
-            </div>
-        </div>
-    </div>
+    <span class="badge text-bg-light border">{{ issues|length }} result(s)</span>
 </div>
 
-<!-- FILTERS -->
-<div class="card bg-dark border-secondary mb-4">
+<div class="card mb-4">
     <div class="card-body">
-        <form method="GET" action="{{ url_for('index') }}" class="row g-2">
-
-            <div class="col-md-4">
-                <input type="text" name="search" class="form-control bg-secondary text-white border-0"
-                    placeholder="Search issues..." value="{{ search_keyword }}">
+        <form method="GET" action="{{ url_for('index') }}" class="row g-2 align-items-center">
+            <div class="col-12 col-md-5">
+                <label class="visually-hidden" for="issue-search">Search issues</label>
+                <input id="issue-search" type="search" name="search" class="form-control" placeholder="Search title, description or location…" value="{{ search_keyword }}">
             </div>
-
-            <div class="col-md-3">
-                <select name="category" class="form-select bg-secondary text-white border-0">
-                    <option value="">All Categories</option>
-                    <option value="Road"        {% if selected_category == 'Road' %}selected{% endif %}>Road</option>
-                    <option value="Water"       {% if selected_category == 'Water' %}selected{% endif %}>Water</option>
+            <div class="col-6 col-md-3">
+                <label class="visually-hidden" for="issue-category-filter">Category</label>
+                <select id="issue-category-filter" name="category" class="form-select">
+                    <option value="">All categories</option>
+                    <option value="Road" {% if selected_category == 'Road' %}selected{% endif %}>Road</option>
+                    <option value="Water" {% if selected_category == 'Water' %}selected{% endif %}>Water</option>
                     <option value="Electricity" {% if selected_category == 'Electricity' %}selected{% endif %}>Electricity</option>
-                    <option value="Garbage"     {% if selected_category == 'Garbage' %}selected{% endif %}>Garbage</option>
-                    <option value="Other"       {% if selected_category == 'Other' %}selected{% endif %}>Other</option>
+                    <option value="Garbage" {% if selected_category == 'Garbage' %}selected{% endif %}>Garbage</option>
+                    <option value="Other" {% if selected_category == 'Other' %}selected{% endif %}>Other</option>
                 </select>
             </div>
-
-            <div class="col-md-3">
-                <select name="status" class="form-select bg-secondary text-white border-0">
-                    <option value="">All Status</option>
-                    <option value="reported"    {% if selected_status == 'reported' %}selected{% endif %}>Reported</option>
-                    <option value="in_progress" {% if selected_status == 'in_progress' %}selected{% endif %}>In Progress</option>
-                    <option value="fixed"       {% if selected_status == 'fixed' %}selected{% endif %}>Fixed</option>
+            <div class="col-6 col-md-2">
+                <label class="visually-hidden" for="issue-status-filter">Status</label>
+                <select id="issue-status-filter" name="status" class="form-select">
+                    <option value="">All statuses</option>
+                    <option value="reported" {% if selected_status == 'reported' %}selected{% endif %}>Reported</option>
+                    <option value="in_progress" {% if selected_status == 'in_progress' %}selected{% endif %}>In progress</option>
+                    <option value="fixed" {% if selected_status == 'fixed' %}selected{% endif %}>Resolved</option>
                 </select>
             </div>
-
-            <div class="col-md-1">
-                <button type="submit" class="btn btn-danger w-100">Filter</button>
-            </div>
-
-            <div class="col-md-1">
-                <a href="{{ url_for('index') }}" class="btn btn-outline-secondary w-100">Clear</a>
-            </div>
-
+            <div class="col-8 col-md-1"><button type="submit" class="btn btn-primary w-100">Apply</button></div>
+            <div class="col-4 col-md-1"><a href="{{ url_for('index') }}" class="btn btn-outline-secondary w-100">Clear</a></div>
         </form>
     </div>
 </div>
 
-<!-- ISSUES LIST -->
 {% if issues %}
-    <p class="text-secondary">Showing {{ issues|length }} issue(s) — sorted by Priority Score</p>
-
-    <div class="row">
-        {% for issue in issues %}
-        <div class="col-md-6 col-lg-4 mb-4">
-            <div class="card bg-dark border-secondary h-100 issue-card status-{{ issue.status }}">
-
-                <!-- Photo -->
-                {% if issue.photo %}
-                    <img src="{{ url_for('static', filename='uploads/' + issue.photo) }}"
-                         class="card-img-top issue-photo" alt="Issue photo">
-                {% endif %}
-
-                <div class="card-body">
-
-                    <!-- Badges -->
-                    <div class="mb-2">
-                        <span class="badge bg-secondary">{{ issue.category }}</span>
-                        {% if issue.status == 'reported' %}
-                            <span class="badge bg-danger">Reported</span>
-                        {% elif issue.status == 'in_progress' %}
-                            <span class="badge bg-warning text-dark">In Progress</span>
-                        {% else %}
-                            <span class="badge bg-success">Fixed</span>
-                        {% endif %}
-
-                        <!-- Priority Score Badge -->
-                        <span class="badge bg-info text-dark">Score: {{ issue.priority_score }}</span>
-                    </div>
-
-                    <!-- Title -->
-                    <h6 class="card-title text-white">
-                        <a href="{{ url_for('view_issue', issue_id=issue.id) }}" class="text-white text-decoration-none">
-                            {{ issue.title }}
-                        </a>
-                    </h6>
-
-                    <!-- Location -->
-                    <p class="text-secondary small mb-1">📍 {{ issue.location }}</p>
-
-                    <!-- Description -->
-                    <p class="text-secondary small">
-                        {{ issue.description[:80] }}{% if issue.description|length > 80 %}...{% endif %}
-                    </p>
-
-                </div>
-
-                <!-- Card Footer -->
-                <div class="card-footer bg-dark border-secondary d-flex justify-content-between align-items-center">
-                    <small class="text-secondary">{{ issue.created_at.strftime('%d %b %Y') }}</small>
-
-                    <!-- Upvote Button -->
-                    {% if current_user.is_authenticated %}
-                        <form method="POST" action="{{ url_for('upvote', issue_id=issue.id) }}" style="display:inline">
-                            {% if issue.id in voted_issue_ids %}
-                                <button type="submit" class="btn btn-danger btn-sm">▲ {{ issue.upvotes }}</button>
-                            {% else %}
-                                <button type="submit" class="btn btn-outline-danger btn-sm">▲ {{ issue.upvotes }}</button>
-                            {% endif %}
-                        </form>
+<div class="row g-3">
+    {% for issue in issues %}
+    <div class="col-md-6 col-xl-4">
+        <article class="card h-100 issue-card status-{{ issue.status }}">
+            {% if issue.photo %}
+                <img src="{{ url_for('static', filename='uploads/' + issue.photo) }}" class="issue-photo" alt="Photo submitted for {{ issue.title }}">
+            {% else %}
+                <div class="d-flex align-items-center justify-content-center" style="height:100px;background:linear-gradient(135deg,#edf2ff,#f8faff);color:#315efb;font-size:2rem;">⌖</div>
+            {% endif %}
+            <div class="card-body">
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <span class="badge text-bg-light border">{{ issue.category }}</span>
+                    {% if issue.status == 'reported' %}
+                        <span class="badge" style="background:#fff0f0;color:#b93842;">Reported</span>
+                    {% elif issue.status == 'in_progress' %}
+                        <span class="badge" style="background:#fff5dc;color:#946500;">In progress</span>
                     {% else %}
-                        <span class="text-secondary">▲ {{ issue.upvotes }}</span>
+                        <span class="badge" style="background:#e6f7ef;color:#16845b;">Resolved</span>
                     {% endif %}
                 </div>
-
+                <h3 class="h5 fw-bold"><a href="{{ url_for('view_issue', issue_id=issue.id) }}" class="text-decoration-none" style="color:var(--fx-ink);">{{ issue.title }}</a></h3>
+                <p class="small text-secondary mb-2">⌖ {{ issue.location }}</p>
+                <p class="small text-secondary mb-0">{{ issue.description[:125] }}{% if issue.description|length > 125 %}…{% endif %}</p>
             </div>
-        </div>
-        {% endfor %}
+            <div class="card-footer bg-white d-flex justify-content-between align-items-center">
+                <span class="small text-secondary">{{ issue.created_at.strftime('%d %b %Y') }} · ▲ {{ issue.upvotes }}</span>
+                {% if current_user.is_authenticated %}
+                    <form method="POST" action="{{ url_for('upvote', issue_id=issue.id) }}">
+                        {% if issue.id in voted_issue_ids %}
+                            <button type="submit" class="btn btn-primary btn-sm">▲ Supported</button>
+                        {% else %}
+                            <button type="submit" class="btn btn-outline-secondary btn-sm">▲ Support</button>
+                        {% endif %}
+                    </form>
+                {% else %}
+                    <span class="small text-secondary">▲ {{ issue.upvotes }} supports</span>
+                {% endif %}
+            </div>
+        </article>
     </div>
-
+    {% endfor %}
+</div>
 {% else %}
-    <div class="text-center py-5">
-        <h4 class="text-secondary">No issues found.</h4>
-        {% if current_user.is_authenticated %}
-            <a href="{{ url_for('report_issue') }}" class="btn btn-danger mt-3">Report First Issue</a>
-        {% endif %}
-    </div>
+<div class="empty-state">
+    <div class="display-6 mb-3">⌕</div>
+    <h3 class="h5 fw-bold">No matching reports</h3>
+    <p class="text-secondary">Try changing your filters or be the first to report an issue in this category.</p>
+    {% if current_user.is_authenticated %}<a href="{{ url_for('report_issue') }}" class="btn btn-primary">Report an issue</a>{% endif %}
+</div>
 {% endif %}
 
-<!-- ABOUT SECTION -->
-<div class="card bg-dark border-secondary mt-5 text-center">
-    <div class="card-body">
-        <h5 class="text-white">About This Project</h5>
-        <p class="text-secondary">
-            FixIt is a Second Year Mini Project developed at <strong class="text-white">TKIET Warananagar</strong>
-            under the guidance of <strong class="text-white">Prof. P.V.Nalawade</strong>.
-        </p>
-        <p class="text-white fw-bold mb-1">Team FixForce</p>
-        <p class="text-secondary">Rushikesh Babar &nbsp;|&nbsp; Om Chavan &nbsp;|&nbsp; Pranav Ghadage &nbsp;|&nbsp; Sanket Bunjkar</p>
-        <small class="text-secondary">SYBTech Sem 4 | Mini Project 2025-26</small>
+<section class="mt-5 pt-4 border-top">
+    <div class="row align-items-center g-3">
+        <div class="col-lg-8">
+            <div class="section-eyebrow mb-1">About FixIt</div>
+            <h2 class="h4 fw-bold">A community-powered way to get things moving.</h2>
+            <p class="text-secondary mb-0">FixIt is a hyperlocal civic issue reporting project developed by Team FixForce at TKIET Warananagar, guided by Prof. P.V. Nalawade.</p>
+        </div>
+        <div class="col-lg-4 text-lg-end">
+            <span class="small text-secondary">Team FixForce</span>
+            <div class="fw-semibold">Rushikesh Babar · Om Chavan<br>Pranav Ghadage · Sanket Bunjkar</div>
+        </div>
     </div>
-</div>
-
+</section>
 {% endblock %}

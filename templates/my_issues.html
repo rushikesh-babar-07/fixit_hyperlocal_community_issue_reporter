@@ -1,56 +1,53 @@
 {% extends "base.html" %}
-{% block title %}My Issues{% endblock %}
-
+{% block title %}My Reports{% endblock %}
 {% block content %}
-
-<h4 class="text-white mb-1">My Reported Issues</h4>
-<p class="text-secondary mb-4">Issues you have reported to the community.</p>
-
-{% if issues %}
-    <div class="row">
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+        <div class="section-eyebrow mb-1">Your activity</div>
+        <h1 class="h2 fw-bold mb-1">My reports</h1>
+        <p class="text-secondary mb-0">Follow the issues you've raised and see their latest status.</p>
+    </div>
+    <a href="{{ url_for('report_issue') }}" class="btn btn-primary">＋ Report an issue</a>
+</div>
+<div class="row g-3">
+    {% if issues %}
         {% for issue in issues %}
-        <div class="col-md-6 mb-4">
-            <div class="card bg-dark border-secondary h-100">
+        <div class="col-md-6 col-xl-4">
+            <article class="card h-100 issue-card">
                 <div class="card-body">
-
-                    <div class="mb-2">
-                        <span class="badge bg-secondary">{{ issue.category }}</span>
+                    <div class="d-flex justify-content-between gap-2 mb-3">
+                        <span class="badge text-bg-light border">{{ issue.category }}</span>
                         {% if issue.status == 'reported' %}
-                            <span class="badge bg-danger">Reported</span>
+                            <span class="badge" style="background:#fff0f0;color:#b93842;">Reported</span>
                         {% elif issue.status == 'in_progress' %}
-                            <span class="badge bg-warning text-dark">In Progress</span>
+                            <span class="badge" style="background:#fff5dc;color:#946500;">In progress</span>
                         {% else %}
-                            <span class="badge bg-success">Fixed</span>
+                            <span class="badge" style="background:#e6f7ef;color:#16845b;">Resolved</span>
                         {% endif %}
-                        <span class="badge bg-info text-dark">Score: {{ issue.priority_score }}</span>
                     </div>
-
-                    <h6 class="text-white">
-                        <a href="{{ url_for('view_issue', issue_id=issue.id) }}" class="text-white text-decoration-none">
-                            {{ issue.title }}
-                        </a>
-                    </h6>
-                    <p class="text-secondary small">📍 {{ issue.location }}</p>
-
+                    <h2 class="h5 fw-bold"><a class="text-decoration-none" style="color:var(--fx-ink);" href="{{ url_for('view_issue', issue_id=issue.id) }}">{{ issue.title }}</a></h2>
+                    <p class="small text-secondary mb-2">⌖ {{ issue.location }}</p>
+                    <p class="small text-secondary">{{ issue.description[:110] }}{% if issue.description|length > 110 %}…{% endif %}</p>
+                    <div class="small text-secondary">Submitted {{ issue.created_at.strftime('%d %b %Y') }} · ▲ {{ issue.upvotes }} supports</div>
                 </div>
-
-                <div class="card-footer bg-dark border-secondary d-flex justify-content-between align-items-center">
-                    <small class="text-secondary">{{ issue.created_at.strftime('%d %b %Y') }} | ▲ {{ issue.upvotes }}</small>
-                    <form method="POST" action="{{ url_for('delete_issue', issue_id=issue.id) }}"
-                          onsubmit="return confirm('Delete?')">
-                        <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+                <div class="card-footer bg-white d-flex justify-content-between align-items-center">
+                    <a href="{{ url_for('view_issue', issue_id=issue.id) }}" class="btn btn-outline-secondary btn-sm">View tracking</a>
+                    <form method="POST" action="{{ url_for('delete_issue', issue_id=issue.id) }}" onsubmit="return confirm('Delete this report?')">
+                        <button type="submit" class="btn btn-link text-danger btn-sm text-decoration-none">Delete</button>
                     </form>
                 </div>
-
-            </div>
+            </article>
         </div>
         {% endfor %}
-    </div>
-{% else %}
-    <div class="text-center py-5">
-        <p class="text-secondary">You have not reported any issues yet.</p>
-        <a href="{{ url_for('report_issue') }}" class="btn btn-danger">Report Your First Issue</a>
-    </div>
-{% endif %}
-
+    {% else %}
+        <div class="col-12">
+            <div class="empty-state">
+                <div class="display-6 mb-3">▤</div>
+                <h2 class="h5 fw-bold">Your reports will appear here</h2>
+                <p class="text-secondary">You haven't submitted a community issue yet.</p>
+                <a href="{{ url_for('report_issue') }}" class="btn btn-primary">Create your first report</a>
+            </div>
+        </div>
+    {% endif %}
+</div>
 {% endblock %}

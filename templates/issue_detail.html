@@ -1,73 +1,77 @@
 {% extends "base.html" %}
 {% block title %}{{ issue.title }}{% endblock %}
-
 {% block content %}
-
-<a href="{{ url_for('index') }}" class="text-secondary text-decoration-none">&larr; Back to all issues</a>
-
-<div class="card bg-dark border-secondary mt-3">
-
-    {% if issue.photo %}
-        <img src="{{ url_for('static', filename='uploads/' + issue.photo) }}"
-             class="card-img-top issue-photo-detail" alt="Issue photo">
-    {% endif %}
-
-    <div class="card-body p-4">
-
-        <!-- Badges -->
-        <div class="mb-3">
-            <span class="badge bg-secondary">{{ issue.category }}</span>
-
-            {% if issue.status == 'reported' %}
-                <span class="badge bg-danger">Reported</span>
-            {% elif issue.status == 'in_progress' %}
-                <span class="badge bg-warning text-dark">In Progress</span>
-            {% else %}
-                <span class="badge bg-success">Fixed</span>
+<a href="{{ url_for('index') }}" class="small text-secondary text-decoration-none">← Back to community feed</a>
+<div class="row g-4 mt-1">
+    <div class="col-lg-8">
+        <article class="card">
+            {% if issue.photo %}
+                <img src="{{ url_for('static', filename='uploads/' + issue.photo) }}" class="issue-photo-detail" alt="Photo submitted for {{ issue.title }}">
             {% endif %}
-
-            <span class="badge bg-info text-dark">Priority Score: {{ score }}</span>
-        </div>
-
-        <h3 class="text-white">{{ issue.title }}</h3>
-        <p class="text-secondary">📍 {{ issue.location }}</p>
-        <p class="text-white">{{ issue.description }}</p>
-
-        <!-- Info Row -->
-        <div class="row text-secondary small mt-3 pt-3 border-top border-secondary">
-            <div class="col-md-4">Reported by: <strong class="text-white">{{ issue.author.name }}</strong></div>
-            <div class="col-md-4">Date: <strong class="text-white">{{ issue.created_at.strftime('%d %B %Y') }}</strong></div>
-            <div class="col-md-4">Updated: <strong class="text-white">{{ issue.updated_at.strftime('%d %B %Y') }}</strong></div>
-        </div>
-
-        <!-- Actions -->
-        <div class="mt-4 d-flex gap-2 align-items-center">
-
-            {% if current_user.is_authenticated %}
-
-                <form method="POST" action="{{ url_for('upvote', issue_id=issue.id) }}">
-                    {% if has_voted %}
-                        <button type="submit" class="btn btn-danger">▲ {{ issue.upvotes }} Upvotes</button>
+            <div class="card-body p-4 p-md-5">
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <span class="badge text-bg-light border">{{ issue.category }}</span>
+                    {% if issue.status == 'reported' %}
+                        <span class="badge" style="background:#fff0f0;color:#b93842;">Reported</span>
+                    {% elif issue.status == 'in_progress' %}
+                        <span class="badge" style="background:#fff5dc;color:#946500;">In progress</span>
                     {% else %}
-                        <button type="submit" class="btn btn-outline-danger">▲ {{ issue.upvotes }} Upvotes</button>
+                        <span class="badge" style="background:#e6f7ef;color:#16845b;">Resolved</span>
                     {% endif %}
-                </form>
-
-                {% if issue.user_id == current_user.id or current_user.role == 'admin' %}
-                    <form method="POST" action="{{ url_for('delete_issue', issue_id=issue.id) }}"
-                          onsubmit="return confirm('Delete this issue?')">
-                        <button type="submit" class="btn btn-outline-secondary">Delete</button>
+                    <span class="badge text-bg-light border">Priority score {{ score }}</span>
+                </div>
+                <h1 class="h2 fw-bold mb-2">{{ issue.title }}</h1>
+                <p class="text-secondary mb-4">⌖ {{ issue.location }}</p>
+                <p class="mb-4" style="white-space:pre-line;">{{ issue.description }}</p>
+                <div class="row g-3 border-top pt-3">
+                    <div class="col-sm-4"><div class="small text-secondary">Reported by</div><div class="fw-semibold">{{ issue.author.name }}</div></div>
+                    <div class="col-sm-4"><div class="small text-secondary">Submitted</div><div class="fw-semibold">{{ issue.created_at.strftime('%d %B %Y') }}</div></div>
+                    <div class="col-sm-4"><div class="small text-secondary">Last updated</div><div class="fw-semibold">{{ issue.updated_at.strftime('%d %B %Y') }}</div></div>
+                </div>
+            </div>
+            <div class="card-footer bg-white d-flex flex-wrap gap-2 align-items-center">
+                {% if current_user.is_authenticated %}
+                    <form method="POST" action="{{ url_for('upvote', issue_id=issue.id) }}">
+                        {% if has_voted %}
+                            <button type="submit" class="btn btn-primary">▲ {{ issue.upvotes }} Supported</button>
+                        {% else %}
+                            <button type="submit" class="btn btn-outline-secondary">▲ Support this issue · {{ issue.upvotes }}</button>
+                        {% endif %}
                     </form>
+                    {% if issue.user_id == current_user.id or current_user.role == 'admin' %}
+                        <form method="POST" action="{{ url_for('delete_issue', issue_id=issue.id) }}" onsubmit="return confirm('Delete this issue?')">
+                            <button type="submit" class="btn btn-link text-danger text-decoration-none">Delete report</button>
+                        </form>
+                    {% endif %}
+                {% else %}
+                    <span class="text-secondary small">▲ {{ issue.upvotes }} community supports</span>
+                    <a href="{{ url_for('login') }}" class="btn btn-primary btn-sm">Sign in to support</a>
                 {% endif %}
-
-            {% else %}
-                <span class="text-secondary">▲ {{ issue.upvotes }} Upvotes</span>
-                <a href="{{ url_for('login') }}" class="btn btn-danger">Login to Upvote</a>
-            {% endif %}
-
-        </div>
-
+            </div>
+        </article>
     </div>
+    <aside class="col-lg-4">
+        <div class="card mb-3">
+            <div class="card-body">
+                <div class="section-eyebrow mb-2">Current progress</div>
+                <h2 class="h5 fw-bold">Issue status</h2>
+                {% if issue.status == 'reported' %}
+                    <div class="rounded-3 p-3" style="background:#fff0f0;color:#a9343e;"><strong>Reported</strong><p class="small mb-0 mt-1">This issue has been submitted and is awaiting action.</p></div>
+                {% elif issue.status == 'in_progress' %}
+                    <div class="rounded-3 p-3" style="background:#fff5dc;color:#946500;"><strong>In progress</strong><p class="small mb-0 mt-1">This issue is currently being addressed.</p></div>
+                {% else %}
+                    <div class="rounded-3 p-3" style="background:#e6f7ef;color:#16845b;"><strong>Resolved</strong><p class="small mb-0 mt-1">The issue has been marked as fixed by an administrator.</p></div>
+                {% endif %}
+                <div class="small text-secondary mt-3">Status last updated {{ issue.updated_at.strftime('%d %b %Y') }}.</div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-body">
+                <div class="section-eyebrow mb-2">Community support</div>
+                <div class="stat-value">{{ issue.upvotes }}</div>
+                <p class="text-secondary small mb-0">People who have supported this report. Community support helps highlight issues that need attention.</p>
+            </div>
+        </div>
+    </aside>
 </div>
-
 {% endblock %}
