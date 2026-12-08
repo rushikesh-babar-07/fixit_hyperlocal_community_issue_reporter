@@ -68,6 +68,19 @@ Rules:
 - Keep summary under 35 words and advice under 45 words.
 - Return JSON only, matching the requested fields.
 """
+    response_schema = {
+        "type": "OBJECT",
+        "properties": {
+            "category": {"type": "STRING", "enum": ["Road", "Water", "Electricity", "Garbage", "Other"]},
+            "severity": {"type": "STRING", "enum": ["Low", "Medium", "High", "Critical"]},
+            "priority_score": {"type": "INTEGER", "minimum": 1, "maximum": 5},
+            "summary": {"type": "STRING"},
+            "advice": {"type": "STRING"},
+            "duplicate_issue_ids": {"type": "ARRAY", "items": {"type": "INTEGER"}},
+        },
+        "required": ["category", "severity", "priority_score", "summary", "advice", "duplicate_issue_ids"],
+    }
+
     try:
         client = genai.Client(api_key=api_key)
         response = client.models.generate_content(
@@ -75,6 +88,7 @@ Rules:
             contents=prompt,
             config=types.GenerateContentConfig(
                 response_mime_type="application/json",
+                response_schema=response_schema,
                 temperature=0.2,
                 max_output_tokens=600,
             ),
